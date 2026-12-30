@@ -353,6 +353,7 @@ GameObject:
   - component: {fileID: 1806251799}
   - component: {fileID: 1806251798}
   - component: {fileID: 1806251797}
+  - component: {fileID: 1806251802}
   m_Layer: 0
   m_Name: Game
   m_TagString: Untagged
@@ -479,6 +480,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1806251802
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1806251796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dea21198e08884842902e5fef8b5f3a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Sweetory.Game::Sweetory.Game.BuildInput
+  runner: {fileID: 1806251800}
 --- !u!1 &1852513778
 GameObject:
   m_ObjectHideFlags: 0
