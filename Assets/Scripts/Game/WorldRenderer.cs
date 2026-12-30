@@ -21,12 +21,17 @@ namespace Sweetory.Game
         }
 
         [SerializeField] private GameRunner runner;
+        [SerializeField] private BuildInput buildInput;
 
         [SerializeField] private Color groundA = new Color32(246, 231, 207, 255);
         [SerializeField] private Color groundB = new Color32(241, 222, 194, 255);
         [SerializeField] private Color beltColor = new Color32(140, 106, 85, 255);
         [SerializeField] private Color arrowColor = new Color32(110, 80, 64, 255);
         [SerializeField] private Color progressColor = new Color32(255, 255, 255, 200);
+        [SerializeField] private Color blockedColor = new Color32(214, 64, 64, 130);
+
+        // Önizlemenin saydamlığı (0 = görünmez, 255 = opak).
+        private const byte PreviewAlpha = 130;
 
         // Bina ve eşya renkleri. Listede olmayan id'ler için isimden türetilmiş bir renk kullanılır.
         [SerializeField]
@@ -44,7 +49,7 @@ namespace Sweetory.Game
         private readonly Dictionary<string, Color32> colorLookup = new Dictionary<string, Color32>();
 
         // Inspector renklerinin mesh'e yazılacak (renk uzayı düzeltilmiş) halleri.
-        private Color32 groundAVertex, groundBVertex, beltVertex, arrowVertex, progressVertex;
+        private Color32 groundAVertex, groundBVertex, beltVertex, arrowVertex, progressVertex, blockedVertex;
 
         // Her karede yeniden doldurulan listeler; yeniden kullanılıyor ki her karede çöp (GC) üretmesin.
         private readonly List<Vector3> vertices = new List<Vector3>();
@@ -54,6 +59,7 @@ namespace Sweetory.Game
         private void Start()
         {
             if (runner == null) runner = GetComponent<GameRunner>();
+            if (buildInput == null) buildInput = GetComponent<BuildInput>();
 
             mesh = new Mesh { name = "WorldMesh", indexFormat = IndexFormat.UInt32 };
             mesh.MarkDynamic(); // sık değişeceğini GPU tarafına bildirir
@@ -67,6 +73,7 @@ namespace Sweetory.Game
             beltVertex = ToVertexColor(beltColor);
             arrowVertex = ToVertexColor(arrowColor);
             progressVertex = ToVertexColor(progressColor);
+            blockedVertex = ToVertexColor(blockedColor);
 
             FitCamera();
         }
@@ -97,11 +104,13 @@ namespace Sweetory.Game
                 DrawBuilding(building);
 
             foreach (var belt in world.Belts)
-                DrawBelt(belt);
+                DrawBelt(belt.Position, belt.Direction, beltVertex, arrowVertex);
 
             foreach (var belt in world.Belts)
                 if (belt.Item != null)
                     AddSquare(CellCenter(belt.Position), 0.4f, ColorFor(belt.Item.TypeId));
+
+            DrawPreview(world);
 
             mesh.Clear();
             mesh.SetVertices(vertices);
@@ -113,7 +122,7 @@ namespace Sweetory.Game
         private void DrawBuilding(Building building)
         {
             var p = building.Position;
-            AddRect(p.X + 0.05f, p.Y + 0.05f, p.X + 0.95f, p.Y + 0.95f, ColorFor(building.TypeId));
+            DrawBuildingBody(p, ColorFor(building.TypeId));
 
             // Üretim ilerleme çubuğu (binanın alt kenarında).
             if (building.IsCrafting)
@@ -123,17 +132,37 @@ namespace Sweetory.Game
             }
         }
 
-        private void DrawBelt(Belt belt)
+        private void DrawBuildingBody(GridPos p, Color32 color) =>
+            AddRect(p.X + 0.05f, p.Y + 0.05f, p.X + 0.95f, p.Y + 0.95f, color);
+
+        // İmlecin altındaki hücre: boşsa konacak bina/bandın yarı saydam hali, doluysa kırmızı kare.
+        private void DrawPreview(World world)
         {
-            var p = belt.Position;
-            AddRect(p.X + 0.08f, p.Y + 0.08f, p.X + 0.92f, p.Y + 0.92f, beltVertex);
+            if (buildInput == null || !buildInput.ShowPreview) return;
+
+            var p = buildInput.HoverCell;
+            if (!world.InBounds(p)) return;
+
+            if (!world.CanPlace(p))
+                AddRect(p.X, p.Y, p.X + 1, p.Y + 1, blockedVertex);
+            else if (buildInput.SelectedBuilding != null)
+                DrawBuildingBody(p, WithAlpha(ColorFor(buildInput.SelectedBuilding.Id), PreviewAlpha));
+            else
+                DrawBelt(p, buildInput.Direction, WithAlpha(beltVertex, PreviewAlpha), WithAlpha(arrowVertex, PreviewAlpha));
+        }
+
+        private static Color32 WithAlpha(Color32 color, byte alpha) => new Color32(color.r, color.g, color.b, alpha);
+
+        private void DrawBelt(GridPos p, Direction direction, Color32 baseColor, Color32 arrow)
+        {
+            AddRect(p.X + 0.08f, p.Y + 0.08f, p.X + 0.92f, p.Y + 0.92f, baseColor);
 
             // Yön oku: ucu bant yönünde olan bir üçgen.
-            var offset = belt.Direction.ToOffset();
+            var offset = direction.ToOffset();
             var dir = new Vector3(offset.X, offset.Y);
             var side = new Vector3(-dir.y, dir.x); // dir'e dik
             var c = CellCenter(p);
-            AddTriangle(c + dir * 0.32f, c - dir * 0.12f + side * 0.25f, c - dir * 0.12f - side * 0.25f, arrowVertex);
+            AddTriangle(c + dir * 0.32f, c - dir * 0.12f + side * 0.25f, c - dir * 0.12f - side * 0.25f, arrow);
         }
 
         private static Vector3 CellCenter(GridPos p) => new Vector3(p.X + 0.5f, p.Y + 0.5f);
