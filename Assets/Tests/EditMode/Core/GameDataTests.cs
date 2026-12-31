@@ -87,6 +87,33 @@ namespace Sweetory.Core.Tests
             StringAssert.Contains("kek", e.Message);
         }
 
+        // Gerçek veri dosyasıyla iki girdili zincir: un hattı soldan, şeker hattı sağdan kek fırınına girer.
+        [Test]
+        public void ProjectGameData_CakeChain_FillsDepotWithCake()
+        {
+            var path = Path.Combine(Application.dataPath, "Data", "gamedata.json");
+            var types = GameData.FromJson(File.ReadAllText(path)).BuildingTypes;
+            var world = new World(7, 3);
+            void Place(string id, int x, int y) => Assert.IsTrue(world.TryPlace(types[id].CreateAt(new GridPos(x, y))));
+            void Belt(int x, int y, Direction dir) => Assert.IsTrue(world.TryPlace(new Belt(new GridPos(x, y), dir)));
+
+            Place("wheat_field", 0, 2);
+            Belt(1, 2, Direction.Right);
+            Place("mill", 2, 2);
+            Belt(3, 2, Direction.Right);
+            Place("cake_oven", 4, 2);
+            Belt(5, 2, Direction.Left);
+            Place("sugar_field", 6, 2);
+            Belt(4, 1, Direction.Down);
+            Place("depot", 4, 0);
+
+            for (int i = 0; i < 400; i++) world.Tick();
+
+            var depot = (Storage)world.GetAt(new GridPos(4, 0));
+            Assert.Greater(depot.GetStoredCount("cake"), 10); // hat tıkanmadan akmaya devam etmeli
+            Assert.AreEqual(1, depot.Contents.Count);         // depoya kekten başka bir şey girmemeli
+        }
+
         // Projedeki gerçek veri dosyası her zaman geçerli olmalı.
         [Test]
         public void ProjectGameDataFile_IsValid()

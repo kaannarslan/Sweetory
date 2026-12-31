@@ -17,12 +17,26 @@
       "durationTicks": 12,
       "inputs": [ { "item": "flour", "count": 2 } ],
       "outputs": [ { "item": "bread", "count": 1 } ]
+    },
+    {
+      "id": "sugar",
+      "durationTicks": 8,
+      "inputs": [],
+      "outputs": [ { "item": "sugar", "count": 1 } ]
+    },
+    {
+      "id": "cake",
+      "durationTicks": 12,
+      "inputs": [ { "item": "flour", "count": 2 }, { "item": "sugar", "count": 1 } ],
+      "outputs": [ { "item": "cake", "count": 1 } ]
     }
   ],
   "buildings": [
     { "id": "wheat_field", "recipe": "wheat" },
     { "id": "mill", "recipe": "flour" },
     { "id": "oven", "recipe": "bread" },
-    { "id": "depot", "storage": true }
+    { "id": "depot", "storage": true },
+    { "id": "sugar_field", "recipe": "sugar" },
+    { "id": "cake_oven", "recipe": "cake" }
   ]
 }
