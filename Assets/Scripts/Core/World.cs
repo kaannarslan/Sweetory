@@ -92,7 +92,7 @@ namespace Sweetory.Core
             if (target is Building building)
             {
                 // Bina kabul etmezse (tarifte yok / depo dolu) eşya bantta bekler.
-                if (building.TryInsert(belt.Item)) belt.TakeItem();
+                if (building.TryInsert(belt.Item)) belt.RecordDelivery(belt.TakeItem(), TickCount);
                 return;
             }
 
@@ -102,6 +102,7 @@ namespace Sweetory.Core
             if (next.Item != null) return; // öndeki ilerleyemedi: bekle
 
             next.TryInsert(belt.TakeItem());
+            next.RecordArrival(belt.Position, TickCount);
             next.LastUpdateTick = TickCount; // yeni gelen eşya bu tick bir daha hareket etmesin
         }
 
@@ -118,6 +119,7 @@ namespace Sweetory.Core
                 if (item == null) return; // depo boşaldı
 
                 belt.TryInsert(item);
+                belt.RecordArrival(building.Position, TickCount);
             }
         }
     }

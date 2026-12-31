@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 
 namespace Sweetory.Game
 {
-    // Dünyayı tek bir Mesh olarak çizer: zemin, binalar, bantlar, oklar, eşyalar.
+    // Dünyayı tek bir Mesh olarak çizer: zemin, bantlar, oklar, eşyalar, binalar.
     // Her şey renkli kare/üçgen; her karede mesh baştan kurulur. Tek GameObject, tek çizim çağrısı.
     // Hücre (x, y) dünya koordinatında [x, x+1] × [y, y+1] karesini kaplar.
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
@@ -101,15 +101,15 @@ namespace Sweetory.Game
                 for (int x = 0; x < world.Width; x++)
                     AddRect(x, y, x + 1, y + 1, (x + y) % 2 == 0 ? groundAVertex : groundBVertex);
 
-            foreach (var building in world.Buildings)
-                DrawBuilding(building);
-
             foreach (var belt in world.Belts)
                 DrawBelt(belt.Position, belt.Direction, beltVertex, arrowVertex);
 
             foreach (var belt in world.Belts)
-                if (belt.Item != null)
-                    AddSquare(CellCenter(belt.Position), 0.4f, ColorFor(belt.Item.TypeId));
+                DrawItems(belt, world.TickCount, runner.TickProgress);
+
+            // Binalar eşyalardan sonra: eşya binanın altından çıkıyor / altına giriyor gibi görünür.
+            foreach (var building in world.Buildings)
+                DrawBuilding(building);
 
             DrawPreview(world);
 
@@ -119,6 +119,25 @@ namespace Sweetory.Game
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateBounds();
         }
+
+        // Simülasyonda eşya hücreden hücreye zıplar. Son tick'te hareket ettiyse onu eski ve yeni yeri
+        // arasında, tick'in geçen kısmı (t) kadar ilerlemiş çiziyoruz → akıcı kayma (interpolasyon).
+        private void DrawItems(Belt belt, long tick, float t)
+        {
+            var center = CellCenter(belt.Position);
+
+            if (belt.Item != null)
+            {
+                var pos = belt.ItemArrivalTick == tick ? Vector3.Lerp(CellCenter(belt.ItemFrom), center, t) : center;
+                DrawItem(pos, belt.Item);
+            }
+
+            // Binaya yeni teslim edilen eşya artık bantta değil; binaya girişini burada çiziyoruz.
+            if (belt.DeliveryTick == tick)
+                DrawItem(Vector3.Lerp(center, CellCenter(belt.OutputPosition), t), belt.DeliveredItem);
+        }
+
+        private void DrawItem(Vector3 pos, Item item) => AddSquare(pos, 0.4f, ColorFor(item.TypeId));
 
         private void DrawBuilding(Building building)
         {

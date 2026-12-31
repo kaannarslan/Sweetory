@@ -12,6 +12,16 @@ namespace Sweetory.Core
         // internal: sadece Sweetory.Core assembly'si görür, oyun katmanı dokunamaz.
         internal long LastUpdateTick { get; set; } = -1;
 
+        // --- Son hareketin kaydı. Simülasyon bunları kullanmaz; çizim katmanı eşyayı iki hücre arasında kaydırabilsin diye var. ---
+
+        // Item'ın geldiği hücre ve geldiği tick.
+        public GridPos ItemFrom { get; private set; }
+        public long ItemArrivalTick { get; private set; } = -1;
+
+        // Bu bandın bir binaya en son teslim ettiği eşya ve teslim tick'i.
+        public Item DeliveredItem { get; private set; }
+        public long DeliveryTick { get; private set; } = -1;
+
         public Belt(GridPos position, Direction direction) : base(position)
         {
             Direction = direction;
@@ -34,6 +44,18 @@ namespace Sweetory.Core
             var item = Item;
             Item = null;
             return item;
+        }
+
+        internal void RecordArrival(GridPos from, long tick)
+        {
+            ItemFrom = from;
+            ItemArrivalTick = tick;
+        }
+
+        internal void RecordDelivery(Item item, long tick)
+        {
+            DeliveredItem = item;
+            DeliveryTick = tick;
         }
     }
 }

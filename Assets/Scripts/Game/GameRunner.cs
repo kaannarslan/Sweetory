@@ -20,6 +20,10 @@ namespace Sweetory.Game
         public World World { get; private set; }
         public GameData Data { get; private set; }
 
+        // Son tick ile bir sonraki arasında neredeyiz: 0 = tick yeni atıldı, 1 = sıradaki atılmak üzere.
+        // Çizim katmanı eşyaları iki tick arasında kaydırmak için kullanır.
+        public float TickProgress => Mathf.Clamp01(tickTimer * ticksPerSecond);
+
         private float tickTimer;
 
         // Awake: nesne oluşunca, tüm Start'lardan önce bir kez çağrılır.
