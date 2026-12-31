@@ -60,6 +60,7 @@ namespace Sweetory.Core.Tests
         [TestCase("{ 'recipes': [ { 'id': 'x', 'durationTicks': 1 } ] }")]
         [TestCase("{ 'buildings': [ { 'id': 'mill', 'recipe': 'yok_boyle_tarif' } ] }")]
         [TestCase("{ 'buildings': [ { 'recipe': 'x' } ] }")]
+        [TestCase("{ 'recipes': [ { 'id': 'x', 'durationTicks': 1, 'outputs': [ { 'item': 'a', 'count': 1 } ] } ], 'buildings': [ { 'id': 'depot', 'recipe': 'x', 'storage': true } ] }")]
         public void InvalidJson_ThrowsGameDataException(string json)
         {
             Assert.Throws<GameDataException>(() => GameData.FromJson(json));
@@ -97,6 +98,7 @@ namespace Sweetory.Core.Tests
             Assert.IsTrue(data.BuildingTypes.ContainsKey("wheat_field"));
             Assert.IsTrue(data.BuildingTypes.ContainsKey("mill"));
             Assert.IsTrue(data.BuildingTypes.ContainsKey("oven"));
+            Assert.IsTrue(data.BuildingTypes["depot"].IsStorage);
         }
     }
 }

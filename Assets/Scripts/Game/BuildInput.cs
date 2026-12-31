@@ -15,7 +15,7 @@ namespace Sweetory.Game
 
         // Sayı tuşlarının seçtiği şeyler: 1 → ilk satır, 2 → ikinci... (en fazla 9).
         // "belt" bant demek; diğerleri gamedata.json'daki bina id'leri.
-        [SerializeField] private string[] hotbar = { "wheat_field", "mill", "oven", BeltId };
+        [SerializeField] private string[] hotbar = { "wheat_field", "mill", "oven", BeltId, "depot" };
 
         // Konacak bina tipi; null ise bant seçili.
         public BuildingType SelectedBuilding { get; private set; }

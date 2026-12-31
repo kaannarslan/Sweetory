@@ -88,7 +88,10 @@ namespace Sweetory.Core
             if (b.Recipe != null && !recipes.TryGetValue(b.Recipe, out recipe))
                 throw new GameDataException($"'{b.Id}' binası bilinmeyen tarife bağlı: '{b.Recipe}'");
 
-            return new BuildingType(b.Id, recipe);
+            if (b.Storage && recipe != null)
+                throw new GameDataException($"'{b.Id}' hem depo hem tarifli olamaz");
+
+            return new BuildingType(b.Id, recipe, b.Storage);
         }
 
         // --- JSON'un birebir karşılığı olan ham sınıflar (DTO). Sadece okuma için; oyun mantığı bunları görmez. ---
@@ -118,6 +121,7 @@ namespace Sweetory.Core
         {
             public string Id { get; set; }
             public string Recipe { get; set; }
+            public bool Storage { get; set; }
         }
     }
 }

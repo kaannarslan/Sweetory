@@ -49,7 +49,7 @@ namespace Sweetory.Game
         }
 
         // Fareyle yerleştirme gelene kadar ekranda bir şey görmek için sabit örnek zincir:
-        // 2 tarla → bant → değirmen → bant (köşe dönüşlü) → fırın → bant
+        // 2 tarla → bant → değirmen → bant (köşe dönüşlü) → fırın → bant → depo
         private void BuildDemoLayout()
         {
             PlaceBuilding("wheat_field", 2, 7);
@@ -66,6 +66,7 @@ namespace Sweetory.Game
             PlaceBuilding("oven", 10, 5);
             for (int x = 11; x <= 15; x++)
                 PlaceBelt(x, 5, Direction.Right);
+            PlaceBuilding("depot", 16, 5);
         }
 
         private void PlaceBuilding(string typeId, int x, int y) =>

@@ -40,6 +40,7 @@ namespace Sweetory.Game
             new ColorEntry { id = "wheat_field", color = new Color32(201, 212, 106, 255) },
             new ColorEntry { id = "mill", color = new Color32(185, 164, 138, 255) },
             new ColorEntry { id = "oven", color = new Color32(217, 119, 59, 255) },
+            new ColorEntry { id = "depot", color = new Color32(196, 120, 140, 255) },
             new ColorEntry { id = "wheat", color = new Color32(232, 193, 74, 255) },
             new ColorEntry { id = "flour", color = new Color32(251, 248, 240, 255) },
             new ColorEntry { id = "bread", color = new Color32(181, 105, 46, 255) },

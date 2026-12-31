@@ -11,14 +11,20 @@ namespace Sweetory.Core
         // null olabilir: tarifsiz bina (dekor vb.) hiçbir şey üretmez.
         public Recipe Recipe { get; }
 
-        public BuildingType(string id, Recipe recipe)
+        // true ise bina üretim yapmaz, gelen eşyaları depolar.
+        public bool IsStorage { get; }
+
+        public BuildingType(string id, Recipe recipe, bool isStorage = false)
         {
             if (string.IsNullOrEmpty(id)) throw new ArgumentException("Bina id'si boş olamaz", nameof(id));
+            if (isStorage && recipe != null) throw new ArgumentException("Deponun tarifi olamaz", nameof(recipe));
 
             Id = id;
             Recipe = recipe;
+            IsStorage = isStorage;
         }
 
-        public Building CreateAt(GridPos position) => new Building(position, Id, Recipe);
+        public Building CreateAt(GridPos position) =>
+            IsStorage ? new Storage(position, Id) : new Building(position, Id, Recipe);
     }
 }

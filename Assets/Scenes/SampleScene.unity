@@ -354,6 +354,7 @@ GameObject:
   - component: {fileID: 1806251798}
   - component: {fileID: 1806251797}
   - component: {fileID: 1806251802}
+  - component: {fileID: 1806251803}
   m_Layer: 0
   m_Name: Game
   m_TagString: Untagged
@@ -388,6 +389,8 @@ MonoBehaviour:
     color: {r: 0.7254902, g: 0.6431373, b: 0.5411765, a: 1}
   - id: oven
     color: {r: 0.8509804, g: 0.46666667, b: 0.23137255, a: 1}
+  - id: depot
+    color: {r: 0.76862746, g: 0.47058824, b: 0.54901963, a: 1}
   - id: wheat
     color: {r: 0.9098039, g: 0.75686276, b: 0.2901961, a: 1}
   - id: flour
@@ -500,6 +503,21 @@ MonoBehaviour:
   - mill
   - oven
   - belt
+  - depot
+--- !u!114 &1806251803
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1806251796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e36e996dfd2efb49835ff29b008bf36, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Sweetory.Game::Sweetory.Game.StorageHud
+  runner: {fileID: 1806251800}
+  fontSize: 22
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

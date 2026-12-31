@@ -31,7 +31,8 @@ namespace Sweetory.Core
         public int GetOutputCount(string itemId) => outputBuffer.TryGetValue(itemId, out var n) ? n : 0;
 
         // Bu eşya tarifin girdisi mi ve depoda yeri var mı?
-        public bool CanAccept(string itemId)
+        // virtual: alt sınıf (Storage) kendi kuralıyla değiştirebilir.
+        public virtual bool CanAccept(string itemId)
         {
             if (Recipe == null) return false;
 
@@ -39,7 +40,7 @@ namespace Sweetory.Core
             return needed > 0 && GetInputCount(itemId) < needed * BufferMultiplier;
         }
 
-        public bool TryInsert(Item item)
+        public virtual bool TryInsert(Item item)
         {
             if (!CanAccept(item.TypeId)) return false;
 

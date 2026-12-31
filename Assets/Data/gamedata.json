@@ -22,6 +22,7 @@
   "buildings": [
     { "id": "wheat_field", "recipe": "wheat" },
     { "id": "mill", "recipe": "flour" },
-    { "id": "oven", "recipe": "bread" }
+    { "id": "oven", "recipe": "bread" },
+    { "id": "depot", "storage": true }
   ]
 }
